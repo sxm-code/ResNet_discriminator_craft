@@ -1,0 +1,19 @@
+1.实现CRAFT算法编译--已完成；
+
+2.随机生成n个64bit数据（数据格式为16个半字节数组），并保存至本地csv表格中；--已完成；
+
+3.利用步骤2中程序，随机生成n/2个明文数据P_list_T，与固定差分0xaa0a aa00 0000 aa00进行异或得到P_list_diff_T，组成n/2个正标签（标签值为1）明文对,分别保存至本地P_list_T.csv和P_list_diff_T.csv；再随机生成n/2个明文数据P_list_F和n/2个随机差分（数据格式为16个半字节数组），两者进行异或得到P_list_diff_F，组成n/2个负标签（标签值为0）明文对,分别保存至本地P_list_F.csv和P_list_diff_F.csv；--已完成
+
+4.利用步骤2中程序，随机生成n个密钥，分别对n/2个正标签明文对和n/2个负标签明文对进行减轮加密，得到n/2个正标签密文对C_list_T和C_list_diff_T，并记录经S盒变化前的数据对为C_list_S_T和C_list_diff_S_T,分别保存至C_list_T.csv、C_list_diff_T.csv和C_list_S_T.csv、C_list_diff_S_T.csv；得到n/2个负标签密文对C_list_F和C_list_diff_F，并记录经S盒变化前的数据对为C_list_S_F和C_list_diff_S_F,分别保存至C_list_F.csv、C_list_diff_F.csv和C_list_S_F.csv、C_list_diff_S_F.csv；--已完成
+
+由于计算机性能有限，一次性加密耗时太长，故采取分段并行加密，最后对密文表格进行纵向合并。
+
+5.将n/2个正标签密文对C_list_T、C_list_diff_T和C_list_S_T、C_list_diff_S_T横向合并到一起，得到C_list_merge_T，再增加一列标签列‘1’保存至C_list_merge_T.csv；将n/2个负标签密文对C_list_F、C_list_diff_F和C_list_S_F、C_list_diff_S_F合并到一起，得到C_list_merge_F，再增加一列标签列‘0’保存至C_list_merge_F.csv；--已完成
+
+6.将n/2个正标签密文对组合C_list_merge_T与n/2个负标签密文对组合C_list_merge_F纵向合并到一起，得到n个训练样本数据X_data,保存至X_data.csv，将X_data.csv原始先全1后全0进行按行混淆排列；--已完成
+
+7.将样本数据半字节数转换为二进制比特数，即原密文对组合+标签=64半字节+1bit,转换为密文对组合+标签=256bit+1bit，保存至X_data_bin.csv;--已完成
+
+8.步骤7中数据格式为密文对组合+标签（C1,C2,C1_S, C2_S;Y）=256bit+1bit，转换为密文对组合+密文差分+标签（C1,C2,C1_S, C2_S, C1+C2,C1_S+C2_S;Y）=256bit+128bit+1bit，保存至X_data_bin_diff.csv;
+
+9.基于Resnet残差神经网络差分区分器训练构造。
